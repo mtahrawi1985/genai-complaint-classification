@@ -1,0 +1,26 @@
+"""Single source of truth for the approved design (see DECISIONS.md).
+Every script imports from here; do not hard-code these values elsewhere."""
+
+DATASET_ID = "bitext/Bitext-customer-support-llm-chatbot-training-dataset"
+LLM_ID = "Qwen/Qwen2.5-3B-Instruct"        # prompting only, no fine-tuning
+LLM_SMALL_ID = "Qwen/Qwen2.5-1.5B-Instruct"  # ablation A3
+EMBED_ID = "BAAI/bge-small-en-v1.5"
+BERT_ID = "distilbert-base-uncased"
+
+SEEDS = [13, 42, 2026]
+SPLIT = {"train": 0.70, "dev": 0.10, "test": 0.20}
+SPLIT_SEED = 42
+LEAKAGE_COS = 0.95
+TEST_SIZE = 1000          # classification sample (stratified)
+REPLY_EVAL_SIZE = 300     # reply-metric subset of the test sample
+
+FEWSHOT_K = 8             # classification examples retrieved per query
+REPLY_TOPK = 3            # complaint-reply pairs in the reply prompt
+TEMPERATURE = 0.2
+TOP_P = 0.9
+MAX_NEW_TOKENS = 200
+
+CATEGORIES = [
+    "ACCOUNT", "CANCEL_ORDER", "CONTACT", "DELIVERY", "FEEDBACK", "INVOICE",
+    "ORDER", "PAYMENT", "REFUND", "SHIPPING_ADDRESS", "SUBSCRIPTION",
+]

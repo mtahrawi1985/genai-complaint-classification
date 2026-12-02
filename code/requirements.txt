@@ -1,0 +1,13 @@
+datasets
+pandas
+numpy
+scikit-learn
+sentence-transformers
+faiss-cpu
+transformers
+torch
+accelerate
+rouge-score
+bert-score
+scipy
+statsmodels
