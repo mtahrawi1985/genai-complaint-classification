@@ -20,7 +20,7 @@ SEEDS = [13, 42, 2026]
 SPLIT = {"train": 0.70, "dev": 0.10, "test": 0.20}
 SPLIT_SEED = 42
 LEAKAGE_COS = 0.95
-TEST_SIZE = 1000          # classification sample (stratified)
+TEST_SIZE = None          # not used: evaluation set = all leakage-free test items (see DECISIONS.md)
 REPLY_EVAL_SIZE = 300     # reply-metric subset of the test sample
 
 FEWSHOT_K = 8             # classification examples retrieved per query
