@@ -19,6 +19,9 @@ def run(seed):
     pred = clf.predict(te["text"])
     proba = clf.predict_proba(te["text"])
     y = pd.get_dummies(te["label"])[clf.classes_].values
+    pd.DataFrame({"text": te["text"], "gold": te["label"], "pred": pred,
+                  "probs": [p.tolist() for p in proba]}).to_json(
+        f"{D}/predictions/B1_seed{seed}.jsonl", orient="records", lines=True)
     return {
         "seed": seed,
         "macro_f1": f1_score(te["label"], pred, average="macro"),
@@ -28,7 +31,8 @@ def run(seed):
 
 
 if __name__ == "__main__":
-    out = [run(s) for s in SEEDS]
+    out = [run(s) for s in SEEDS]  # B1 is deterministic; predictions saved per seed
     os.makedirs(f"{D}/metrics", exist_ok=True)
+    os.makedirs(f"{D}/predictions", exist_ok=True)
     json.dump(out, open(f"{D}/metrics/B1_tfidf.json", "w"), indent=2, default=float)
     print([round(o["macro_f1"], 4) for o in out])

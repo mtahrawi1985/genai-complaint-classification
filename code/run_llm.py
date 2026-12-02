@@ -44,7 +44,7 @@ def main(system="E1", model_id=LLM_ID, k=FEWSHOT_K, seed=SEEDS[1]):
     X = emb.encode(tr["text"].tolist(), normalize_embeddings=True).astype("float32")
     index = faiss.IndexFlatIP(X.shape[1]); index.add(X)
     Q = emb.encode(te["text"].tolist(), normalize_embeddings=True).astype("float32")
-    _, nn = index.search(Q, k)  # training split only
+    nn = index.search(Q, k)[1] if k > 0 else None  # training split only; zero-shot skips retrieval
     tok, model = load(model_id)
     rows = []
     for i, row in enumerate(te.itertuples()):
