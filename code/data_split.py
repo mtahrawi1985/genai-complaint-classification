@@ -6,7 +6,7 @@ from datasets import load_dataset
 from sklearn.model_selection import train_test_split
 from config import *
 
-OUT = os.path.join(os.path.dirname(__file__), "..", "results", "splits")
+OUT = os.path.join(RESULTS, "splits")
 
 
 def main():
