@@ -12,24 +12,28 @@ D = RESULTS
 
 def load(model_id):
     tok = AutoTokenizer.from_pretrained(model_id)
+    tok.padding_side = "right"
+    if tok.pad_token is None:
+        tok.pad_token = tok.eos_token
     m = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=torch.float16, device_map="auto")
     return tok, m.eval()
 
 
 def label_scores(tok, model, messages):
-    """Softmax over the 11 category strings, scored by sequence log-likelihood."""
+    """Softmax over the 11 category strings. All 11 candidates are scored in one batched
+    forward pass by summed log-likelihood of the category tokens."""
     prompt = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-    scores = []
-    for c in CATEGORIES:
-        ids = tok(prompt + c, return_tensors="pt").input_ids.to(model.device)
-        n_p = tok(prompt, return_tensors="pt").input_ids.shape[1]
-        with torch.no_grad():
-            logits = model(ids).logits[0, :-1].log_softmax(-1)
-        tgt = ids[0, 1:]
-        lp = logits.gather(-1, tgt[:, None]).squeeze(-1)[n_p - 1:].sum().item()
-        scores.append(lp)
-    s = np.array(scores)
-    return np.exp(s - s.max()) / np.exp(s - s.max()).sum()
+    n_p = len(tok(prompt).input_ids)
+    enc = tok([prompt + c for c in CATEGORIES], return_tensors="pt", padding=True).to(model.device)
+    with torch.no_grad():
+        logp = model(**enc).logits[:, :-1].float().log_softmax(-1)
+    ids = enc.input_ids[:, 1:]
+    lp = logp.gather(-1, ids.unsqueeze(-1)).squeeze(-1)
+    mask = enc.attention_mask[:, 1:].clone()
+    mask[:, : n_p - 1] = 0  # score only the category tokens
+    s = (lp * mask).sum(1).cpu().numpy()
+    e = np.exp(s - s.max())
+    return e / e.sum()
 
 
 def main(system="E1", model_id=LLM_ID, k=FEWSHOT_K, seed=SEEDS[1]):
@@ -44,6 +48,8 @@ def main(system="E1", model_id=LLM_ID, k=FEWSHOT_K, seed=SEEDS[1]):
     tok, model = load(model_id)
     rows = []
     for i, row in enumerate(te.itertuples()):
+        if i % 50 == 0:
+            print(f"{system} seed {seed}: {i}/{len(te)}", flush=True)
         ex = [(tr.text.iloc[j], tr.label.iloc[j]) for j in nn[i]] if k > 0 else []
         p = label_scores(tok, model, classify_prompt(row.text, ex, CATEGORIES))
         rows.append({"text": row.text, "gold": row.label, "pred": CATEGORIES[int(p.argmax())],
