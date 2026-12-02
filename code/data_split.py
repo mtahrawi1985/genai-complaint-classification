@@ -13,7 +13,10 @@ def main():
     ds = load_dataset(DATASET_ID, split="train").to_pandas()
     ds = ds.rename(columns={"instruction": "text"})
     ds["label"] = ds["category"]
-    assert set(ds["label"]) == set(CATEGORIES), "category set differs from design"
+    found = ds["label"].value_counts().to_dict()
+    print("categories in dataset:", found)
+    if set(found) != set(CATEGORIES):
+        raise SystemExit(f"Category mismatch. Dataset has {sorted(found)}; config.CATEGORIES is {CATEGORIES}. Fix config.py.")
 
     train, rest = train_test_split(ds, test_size=0.30, stratify=ds["label"], random_state=SPLIT_SEED)
     dev, test = train_test_split(rest, test_size=2 / 3, stratify=rest["label"], random_state=SPLIT_SEED)
