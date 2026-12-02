@@ -7,7 +7,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.metrics import classification_report, f1_score, roc_auc_score
 from config import *
 
-D = os.path.join(os.path.dirname(__file__), "..", "results")
+D = RESULTS
 
 
 def run(seed):

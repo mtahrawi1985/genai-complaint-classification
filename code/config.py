@@ -1,6 +1,15 @@
 """Single source of truth for the approved design (see DECISIONS.md).
 Every script imports from here; do not hard-code these values elsewhere."""
 
+import os
+
+# Works as a script (__file__ defined) and in a notebook (run from code/).
+try:
+    _HERE = os.path.dirname(os.path.abspath(__file__))
+except NameError:
+    _HERE = os.getcwd()
+RESULTS = os.path.abspath(os.path.join(_HERE, "..", "results"))
+
 DATASET_ID = "bitext/Bitext-customer-support-llm-chatbot-training-dataset"
 LLM_ID = "Qwen/Qwen2.5-3B-Instruct"        # prompting only, no fine-tuning
 LLM_SMALL_ID = "Qwen/Qwen2.5-1.5B-Instruct"  # ablation A3

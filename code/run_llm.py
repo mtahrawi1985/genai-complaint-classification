@@ -7,7 +7,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 from config import *
 from prompts import classify_prompt, reply_prompt
 
-D = os.path.join(os.path.dirname(__file__), "..", "results")
+D = RESULTS
 
 
 def load(model_id):
