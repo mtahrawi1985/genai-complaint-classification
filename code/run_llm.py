@@ -54,5 +54,4 @@ def main(system="E1", model_id=LLM_ID, k=FEWSHOT_K, seed=SEEDS[1]):
     print(system, seed, "accuracy:", np.mean([r["gold"] == r["pred"] for r in rows]))
 
 
-if __name__ == "__main__":
-    main(*sys.argv[1:2]) if len(sys.argv) > 1 else main()
+# Call from the notebook: main("E1") (avoid sys.argv, which Colab fills with kernel args)
