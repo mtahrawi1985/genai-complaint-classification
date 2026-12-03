@@ -26,7 +26,9 @@ def main(path):
     print(summary)
     out = path.replace(".jsonl", "_metrics.json")
     pd.Series(summary).to_json(out)
-    print("saved", out)
+    per_item = path.replace(".jsonl", "_per_item.jsonl")
+    df[["complaint", "rougeL", "bertscore_f1", "hallucinated"]].to_json(per_item, orient="records", lines=True, force_ascii=False)
+    print("saved", out, "and", per_item)
 
 
 if __name__ == "__main__":
