@@ -19,6 +19,7 @@ def run(seed):
     pred = clf.predict(te["text"])
     proba = clf.predict_proba(te["text"])
     y = pd.get_dummies(te["label"])[clf.classes_].values
+    os.makedirs(f"{D}/predictions", exist_ok=True)
     pd.DataFrame({"text": te["text"], "gold": te["label"], "pred": pred,
                   "probs": [p.tolist() for p in proba]}).to_json(
         f"{D}/predictions/B1_seed{seed}.jsonl", orient="records", lines=True)
